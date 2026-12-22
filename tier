@@ -1,0 +1,298 @@
+[22.12.2026 18:57] Cid: <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WMINE TIERLIST</title>
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --panel:#141414;
+    --panel2:#1c1c1c;
+    --orange:#ff7a00;
+    --orange-light:#ffa040;
+    --orange-dark:#c25e00;
+    --text:#f2f2f2;
+    --muted:#8a8a8a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Segoe UI',Tahoma,sans-serif;
+    min-height:100vh;
+    background-image:radial-gradient(circle at 20% 0%, rgba(255,122,0,.12), transparent 45%),
+                     radial-gradient(circle at 80% 100%, rgba(255,122,0,.08), transparent 40%);
+  }
+  header{
+    text-align:center;
+    padding:32px 16px 20px;
+    border-bottom:2px solid var(--orange);
+    background:linear-gradient(180deg,#111 0%,#0a0a0a 100%);
+  }
+  header h1{
+    font-size:clamp(28px,6vw,52px);
+    letter-spacing:4px;
+    font-weight:900;
+    color:var(--orange);
+    text-shadow:0 0 18px rgba(255,122,0,.6);
+  }
+  header h1 span{color:#fff;}
+  header p{color:var(--muted);margin-top:8px;font-size:14px;letter-spacing:1px;}
+
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:12px;justify-content:center;
+    padding:20px 16px;
+  }
+  .btn{
+    background:var(--panel2);
+    color:var(--text);
+    border:2px solid var(--orange-dark);
+    padding:12px 22px;
+    border-radius:10px;
+    font-weight:700;
+    letter-spacing:1px;
+    cursor:pointer;
+    transition:.2s;
+    font-size:14px;
+  }
+  .btn:hover{background:var(--orange);color:#000;border-color:var(--orange-light);transform:translateY(-2px);}
+  .btn.active{background:var(--orange);color:#000;border-color:var(--orange-light);}
+
+  .add-bar{
+    display:flex;gap:10px;justify-content:center;flex-wrap:wrap;
+    padding:0 16px 24px;
+  }
+  .add-bar input, .add-bar select{
+    background:var(--panel);
+    border:2px solid #2a2a2a;
+    color:var(--text);
+    padding:12px 16px;
+    border-radius:10px;
+    font-size:14px;
+    outline:none;
+  }
+  .add-bar input:focus, .add-bar select:focus{border-color:var(--orange);}
+  .add-bar input{min-width:220px;}
+
+  .tiers{max-width:1000px;margin:0 auto;padding:0 16px 60px;}
+  .tier{
+    display:flex;
+    background:var(--panel);
+    border:2px solid #222;
+    border-radius:12px;
+    margin-bottom:14px;
+    overflow:hidden;
+    transition:.25s;
+    min-height:78px;
+  }
+  .tier:hover{border-color:var(--orange);box-shadow:0 0 20px rgba(255,122,0,.25);}
+  .tier-label{
+    flex:0 0 92px;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:900;
+    font-size:20px;
+    letter-spacing:1px;
+    color:#000;
+    text-shadow:0 1px 2px rgba(0,0,0,.35);
+  }
+  .tier-players{
+    flex:1;
+    display:flex;flex-wrap:wrap;gap:8px;
+    padding:10px 14px;
+    align-items:center;
+    background:var(--panel2);
+  }
+  .player{
+    background:#000;
+    border:2px solid var(--orange);
+    color:var(--orange-light);
+    padding:6px 14px;
+    border-radius:20px;
+    font-size:14px;
+    font-weight:600;
+    display:flex;align-items:center;gap:8px;
+    cursor:default;
+  }
+  .player .del{
+    cursor:pointer;color:#ff4d4d;font-weight:900;line-height:1;
+  }
+  .player .del:hover{color:#fff;}
+
+  .tier[data-tier="lt5"] .tier-label{background:linear-gradient(135deg,#ff3b3b,#ff0000);}
+  .tier[data-tier="ht5"] .tier-label{background:linear-gradient(135deg,#ff5e3b,#e60000);}
+  .tier[data-tier="lt4"] .tier-label{background:linear-gradient(135deg,#ff8a3b,#ff4d00);}
+  .tier[data-tier="ht4"] .tier-label{background:linear-gradient(135deg,#ffa53b,#ff6a00);}
+  .tier[data-tier="lt3"] .tier-label{background:linear-gradient(135deg,#ffc23b,#ff7a00);}
+  .tier[data-tier="ht3"] .tier-label{background:linear-gradient(135deg,#ffd23b,#ff9500);}
+  .tier[data-tier="lt2"] .tier-label{background:linear-gradient(135deg,#ffe53b,#ffb700);}
+  .tier[data-tier="ht2"] .tier-label{background:linear-gradient(135deg,#fff03b,#ffd000);}
+  .tier[data-tier="lt1"] .tier-label{background:linear-gradient(135deg,#e8ff3b,#c8e600);}
+  .tier[data-tier="ht1"] .tier-label{background:linear-gradient(135deg,#b6ff3b,#7acc00);}
+
+  .empty-hint{color:var(--muted);font-size:13px;font-style:italic;}
+
+  footer{
+    text-align:center;padding:20px;color:var(--muted);
+    border-top:2px solid #1a1a1a;font-size:13px;
+  }
+  footer b{color:var(--orange);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>WMINE <span>TIERLIST</span></h1>
+  <p>Официальный тир-лист | от LT5 до HT1</p>
+</header>
+
+<div class="toolbar">
+  <button class="btn active" data-list="clans">🏆 ТОП КЛАНЫ</button>
+  <button class="btn" data-list="pe">⚔️ ТОП ПЕ</button>
+  <button class="btn" data-list="mk">💥 ТОП МК</button>
+</div>
+
+<div class="add-bar">
+  <input id="nickInput" type="text" placeholder="Введите никнейм..." maxlength="20">
+  <select id="tierSelect"></select>
+  <button class="btn" id="addBtn">➕ ДОБАВИТЬ</button>
+</div>
+
+<div class="tiers" id="tiers"></div>
+
+<footer>
+  <b>WMINE TIERLIST</b> © 2025 · Сделано с 🔥
+</footer>
+
+<script>
+const TIERS = [
+  { id:"lt5", name:"LT5" },
+  { id:"ht5", name:"HT5" },
+  { id:"lt4", name:"LT4" },
+  { id:"ht4", name:"HT4" },
+  { id:"lt3", name:"LT3" },
+  { id:"ht3", name:"HT3" },
+  { id:"lt2", name:"LT2" },
+  { id:"ht2", name:"HT2" },
+  { id:"lt1", name:"LT1" },
+  { id:"ht1", name:"HT1" },
+];
+
+const STORAGE_KEY = "wmine_tierlist_v1";
+let state = loadState();
+let currentList = "clans";
+
+function defaultState(){
+  return { clans:{}, pe:{}, mk:{} };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const data = JSON.parse(raw);
+    return { clans:data.clans{}, pe:data.pe{}, mk:data.mk||{} };
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+const tiersEl = document.getElementById("tiers");
+const tierSelect = document.getElementById("tierSelect");
+
+function fillTierSelect(){
+  tierSelect.innerHTML = TIERS.map(t=><option value="${t.id}">${t.name}</option>).join("");
+}
+
+function render(){
+  const list = state[currentList];
+  tiersEl.innerHTML = "";
+
+  TIERS.forEach(tier=>{
+    const players = list[tier.id] || [];
+    const row = document.createElement("div");
+    row.className = "tier";
+    row.dataset.tier = tier.id;
+
+    row.innerHTML = 
+      <div class="tier-label">${tier.name}</div>
+      <div class="tier-players"></div>
+    ;
+
+    const playersBox = row.querySelector(".tier-players");
+
+    if(players.length === 0){
+      const hint = document.createElement("span");
+      hint.className = "empty-hint";
+      hint.textContent = "— пусто —";
+      playersBox.appendChild(hint);
+    } else {
+      players.forEach((nick, idx)=>{
+        const chip = document.createElement("div");
+        chip.className = "player";
+        chip.innerHTML = <span>${escapeHtml(nick)}</span><span class="del" title="Удалить">✕</span>;
+        chip.querySelector(".del").addEventListener("click", ()=>{
+          players.splice(idx,1);
+          saveState();
+          render();
+        });
+        playersBox.appendChild(chip);
+      });
+    }
+
+    tiersEl.appendChild(row);
+  });
+}
+
+function escapeHtml(str){
+  return str.replace(/[&<>"']/g, c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+
+document.getElementById("addBtn").addEventListener("click", addPlayer);
+document.getElementById("nickInput").addEventListener("keydown", e=>{
+  if(e.key === "Enter") addPlayer();
+});
+
+function addPlayer(){
+  const input = document.getElementById("nickInput");
+  const nick = input.value.trim();
+  const tier = tierSelect.value;
+
+  if(!nick){
+    input.focus();
+    return;
+  }
+  if(nick.length > 20){
+    alert("Никнейм слишком длинный (макс. 20 символов)");
+    return;
+  }
+
+  const list = state[currentList];
+  if(!list[tier]) list[tier] = [];
+
+  if(list[tier].some(n=>n.toLowerCase() === nick.toLowerCase())){
+    alert("Этот никнейм уже есть в этом тире!");
+    return;
+  }
+
+  list[tier].push(nick);
+  saveState();
+  input.value = "";
+  render();
+}
+[22.12.2026 18:57] Cid: document.querySelectorAll(".toolbar .btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".toolbar .btn").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    currentList = btn.dataset.list;
+    render();
+  });
+});
+
+fillTierSelect();
+render();
+</script>
+</body>
+</html>
